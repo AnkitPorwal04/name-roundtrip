@@ -51,6 +51,8 @@ By default, `é` and an `e` followed by a combining acute accent count as a matc
 
 A failed callback produces a failed test, and the remaining samples still run. Reports include sample IDs and differing character codes. Use invented test data, especially if CI logs are public.
 
+Run `node examples/minimum-length.js` from the repository root to see this offline. The [example form](examples/minimum-length.js) rejects `李` because it requires at least two characters, then returns `林安` unchanged.
+
 ## Development
 
 Use Node 22 or newer. Run `npm test` and `npm run build`. There are no runtime dependencies.
