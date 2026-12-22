@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
 import {testNames,assertNames,samples,compareName,codePoints} from '../index.js'
 test('all samples survive JSON',async()=>{
   const results=await assertNames(s=>JSON.parse(JSON.stringify(s)))
@@ -30,6 +31,15 @@ test('collect failures without echoing exception text',async()=>{
 })
 test('async assertion identifies failed case',async()=>{
   await assert.rejects(assertNames(async s=>s.replace('Đ','D')),/vi/)
+})
+test('minimum-length example explains the rejection and runs the control',()=>{
+  const output=execFileSync(process.execPath,['examples/minimum-length.js'],{
+    cwd:new URL('..',import.meta.url),encoding:'utf8'
+  })
+  assert.deepEqual(output.trim().split(/\r?\n/),[
+    'short (李): rejected: this form requires at least two characters',
+    'zh (林安): unchanged'
+  ])
 })
 test('reject empty suite',async()=>{
   await assert.rejects(assertNames(s=>s,{cases:[]}),/at least one/)
