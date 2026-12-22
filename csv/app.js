@@ -93,7 +93,9 @@ function append(parent, tag, value) {
 }
 
 function showPage() {
-  const diffs = report.differences, start = page * pageSize
+  const reason = $('reason').value
+  const diffs = reason ? report.differences.filter(item => item.reason === reason) : report.differences
+  const start = page * pageSize
   $('rows').replaceChildren()
   for (const item of diffs.slice(start, start + pageSize)) {
     const row = append($('rows'), 'tr', '')
@@ -129,12 +131,17 @@ function compare() {
     append(stat,'b',value)
     if (key !== 'matched' && value) stat.className = 'alert'
   }
+  $('reason').replaceChildren(new Option('All changes',''))
+  for (const reason of new Set(report.differences.map(item => item.reason))) {
+    $('reason').add(new Option(reason,reason))
+  }
   page = 0
   showPage()
   $('report').hidden = false
   $('report').scrollIntoView({block:'nearest'})
 }
 
+$('reason').onchange = () => { page = 0; showPage() }
 $('prev').onclick = () => { page--; showPage() }
 $('next').onclick = () => { page++; showPage() }
 $('compare').onclick = compare
