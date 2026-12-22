@@ -10,14 +10,21 @@ jobs:
       matrix:
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
       - run: npm run build
-      - run: git diff --exit-code -- docs/index.html
-      - run: npm pack --dry-run
+      - run: git diff --exit-code -- docs/index.html docs/csv/index.html
+      - name: Smoke test the installed command
+        run: |
+          npm pack --ignore-scripts
+          npm install --offline --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/clean" "$PWD/name-roundtrip-0.2.0.tgz"
+          cd "$RUNNER_TEMP/clean"
+          printf 'id,name\n01,李\n' > sample.csv
+          ./node_modules/.bin/name-roundtrip sample.csv sample.csv
+          node --input-type=module -e "import { compareCSV } from 'name-roundtrip/csv'; if (!compareCSV) process.exit(1)"
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -26,8 +33,8 @@ jobs:
       matrix:
         engine: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - run: npm install --ignore-scripts --no-audit --no-fund
@@ -36,42 +43,44 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'zorroson2110/name-roundtrip' && startsWith(github.event.head_commit.message, 'Release v0.1.0 ')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'zorroson2110/name-roundtrip' && startsWith(github.event.head_commit.message, 'Release v0.2.0 ')
     needs: [verify, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Package the tested source
         run: |
-          test "$(node -p 'require("./package.json").version')" = 0.1.0
+          test "$(node -p 'require("./package.json").version')" = 0.2.0
           npm pack --ignore-scripts
           cp docs/index.html name-roundtrip.html
-          sha256sum name-roundtrip-0.1.0.tgz name-roundtrip.html > SHA256SUMS
+          cp docs/csv/index.html name-roundtrip-csv.html
+          sha256sum name-roundtrip-0.2.0.tgz name-roundtrip.html name-roundtrip-csv.html > SHA256SUMS
       - name: Publish and verify downloads
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          Check whether your app preserves the name a person entered. Compare two strings, inspect the first Unicode difference or run the full set of 16 samples.
+          [Compare two CSV files](https://zorroson2110.github.io/name-roundtrip/csv/) by stable ID to find lost accents, shortened names and missing rows. Run it offline with name-roundtrip-csv.html or use the new command in CI. Reports omit names, IDs and filenames.
 
-          [Open the demo](https://zorroson2110.github.io/name-roundtrip/) or download the HTML file below to run it offline.
+          [Open the demo](https://zorroson2110.github.io/name-roundtrip/) to inspect a single name.
 
           ```sh
-          npm install https://github.com/zorroson2110/name-roundtrip/releases/download/v0.1.0/name-roundtrip-0.1.0.tgz
+          npm install https://github.com/zorroson2110/name-roundtrip/releases/download/v0.2.0/name-roundtrip-0.2.0.tgz
+          npx --no-install name-roundtrip before.csv after.csv
           ```
 
           [Contribute a test case](https://github.com/zorroson2110/name-roundtrip/blob/main/CONTRIBUTING.md) using invented examples.
           NOTES
-          gh release create v0.1.0 --target "$GITHUB_SHA" --title 'NameRoundtrip v0.1.0' --notes-file "$RUNNER_TEMP/notes.md" name-roundtrip-0.1.0.tgz name-roundtrip.html SHA256SUMS
-          gh release view v0.1.0 --json url,isDraft,assets --jq '{url,isDraft,assets:[.assets[].name]}'
-          gh release download v0.1.0 --dir "$RUNNER_TEMP/check"
+          gh release create v0.2.0 --target "$GITHUB_SHA" --title 'NameRoundtrip v0.2.0' --notes-file "$RUNNER_TEMP/notes.md" name-roundtrip-0.2.0.tgz name-roundtrip.html name-roundtrip-csv.html SHA256SUMS
+          gh release view v0.2.0 --json url,isDraft,assets --jq '{url,isDraft,assets:[.assets[].name]}'
+          gh release download v0.2.0 --dir "$RUNNER_TEMP/check"
           cd "$RUNNER_TEMP/check"
           sha256sum -c "$GITHUB_WORKSPACE/SHA256SUMS"

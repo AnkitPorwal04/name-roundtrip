@@ -1,7 +1,7 @@
 {
   "name": "name-roundtrip",
-  "version": "0.1.0",
-  "description": "Test whether a form, database or import preserves the full names people enter. Unicode-aware fixtures and round-trip diffs.",
+  "version": "0.2.0",
+  "description": "Catch lost accents, truncated names and missing records in CSV exports and app round trips.",
   "keywords": [
     "i18n",
     "unicode",
@@ -9,24 +9,41 @@
     "testing",
     "names",
     "internationalization",
-    "playwright"
+    "playwright",
+    "csv",
+    "data-quality"
   ],
   "license": "MIT",
   "repository": "github:zorroson2110/name-roundtrip",
   "type": "module",
-  "exports": "./index.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./csv": {
+      "types": "./csv/compare.d.ts",
+      "default": "./csv/compare.js"
+    }
+  },
   "types": "./index.d.ts",
   "files": [
     "index.js",
-    "index.d.ts"
+    "index.d.ts",
+    "csv/cli.js",
+    "csv/compare.js",
+    "csv/compare.d.ts"
   ],
   "scripts": {
     "build": "node build.js",
     "test": "node --test test/*.test.js",
-    "test:browser": "node test/browser.js"
+    "test:browser": "node test/browser.js && node test/csv-browser.js"
   },
   "devDependencies": {
     "playwright": "1.62.1"
   },
-  "homepage": "https://zorroson2110.github.io/name-roundtrip/"
+  "homepage": "https://zorroson2110.github.io/name-roundtrip/",
+  "bin": {
+    "name-roundtrip": "./csv/cli.js"
+  }
 }

@@ -13,3 +13,9 @@ Add a passing control and a failing example to the test suite. If you add a samp
 Run `npm test` and `npm run build` and include the rebuilt demo. Contributions use the MIT license.
 
 To run the browser checks locally, run `npm install`, `npx playwright install chromium`, then `npm run test:browser`. The automated checks also cover Firefox and WebKit.
+
+## Working on CSV checks
+
+Use invented data in `test/csv.test.js`. Include a second file with a different row order so the test catches accidental position-based matching. Check both the report and any error output for private data. File contents, identifiers, filenames and original headers should never appear there.
+
+The demo and CLI use `csv/compare.js`. Run `npm run build` to regenerate both pages, then run `npm test` and `npm run test:browser`. Include changed files in `docs/` with your pull request. Please keep real exports out of the repository and issues.

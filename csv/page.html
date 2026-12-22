@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Compare two CSVs by ID. Find lost accents, changed names and missing rows in your browser. Download a report without names or IDs.">
+<title>NameRoundtrip · CSV checker</title>
+<style>/* style */</style>
+</head>
+<body>
+<header><div class="wrap row">
+<a class="brand" href="https://zorroson2110.github.io/name-roundtrip/">
+<svg aria-hidden="true" viewBox="0 0 40 40" width="37" height="37"><rect width="40" height="40" rx="11" fill="#183c37"/><path d="M10 15h20l-5-5m5 15H10l5 5" stroke="#ffd99a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+NameRoundtrip</a>
+<a class="source" href="https://github.com/zorroson2110/name-roundtrip">GitHub ↗</a>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div class="kicker">CSV CHECKER &nbsp; / &nbsp; OFFLINE</div>
+<h1>Did the export change<br> anyone’s name?</h1>
+<p>Compare a list before and after import. Find lost accents, shortened names and missing records, even when the rows move.</p>
+</div>
+<div class="row tools">
+<span class="lock"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0112 0v3M4 10h16v11H4zM12 14v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Files stay in this tab</span>
+<button type="button" id="sample">Try sample files</button>
+</div>
+<div class="grid" id="panels"></div>
+<template id="panel">
+<section>
+<div class="row"><h2></h2><span class="tag"></span></div>
+<label>UTF-8 file · up to 4 MiB<input class="file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></label>
+<label>Separator<select class="separator"><option value="comma">Comma</option><option value="semicolon">Semicolon</option><option value="tab">Tab</option></select></label>
+<div class="columns">
+<label>Unique ID<select class="key" disabled></select></label>
+<label>Full name<select class="name" disabled></select></label>
+</div>
+<div class="hint" role="status"></div>
+</section>
+</template>
+<div class="toolbar">
+<label>Compare names<select id="mode"><option value="nfc">Allow equivalent Unicode</option><option value="exact">Require exact text</option></select></label>
+<div class="buttons"><button id="clear">Clear</button><button id="compare" disabled>Compare files →</button></div>
+</div>
+<p role="alert" id="error" hidden></p>
+<section id="report" hidden aria-live="polite">
+<div class="row"><h2 id="summary"></h2><button id="save">Save JSON ↓</button></div>
+<div class="stats" id="stats"></div>
+<div id="detail">
+<table><thead><tr><th scope="col">Before</th><th scope="col">After</th><th scope="col">What changed</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="row pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</div>
+<p>Numbers refer to CSV records. The header is 1. Empty lines are skipped. A quoted multiline field counts as part of one record. The report omits names, IDs and filenames.</p>
+</section>
+<details><summary>How matching works</summary>
+<p>Choose a stable ID column in each file. IDs must match exactly, including leading zeros and spaces. Duplicate and blank IDs stop the comparison. Original names must be nonempty.</p>
+<p>Equivalent Unicode accepts an é stored as e plus a combining accent. It still catches an accent that disappears. With exact text, even a change in normalization is flagged.</p>
+<p>Use up to 25,000 data records, 128 columns and 250,000 cells per file. Save spreadsheets as UTF-8 CSV or TSV. This page never uploads or edits a file.</p>
+</details>
+<footer class="row"><a href="https://zorroson2110.github.io/name-roundtrip/">Compare a single name ↗</a><a href="https://github.com/zorroson2110/name-roundtrip#compare-two-csv-files">Command line guide ↗</a></footer>
+</main>
+<script type="module">/* script */</script>
+</body></html>
