@@ -105,6 +105,7 @@ NameRoundtrip</a>
 <div class="row"><h2 id="summary"></h2><button id="save">Save JSON ↓</button></div>
 <div class="stats" id="stats"></div>
 <div id="detail">
+<label for="reason">Filter by change<select id="reason"><option value="">All changes</option></select></label>
 <table><thead><tr><th scope="col">Before</th><th scope="col">After</th><th scope="col">What changed</th></tr></thead><tbody id="rows"></tbody></table>
 <div class="row pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </div>
@@ -427,7 +428,9 @@ function append(parent, tag, value) {
 }
 
 function showPage() {
-  const diffs = report.differences, start = page * pageSize
+  const reason = $('reason').value
+  const diffs = reason ? report.differences.filter(item => item.reason === reason) : report.differences
+  const start = page * pageSize
   $('rows').replaceChildren()
   for (const item of diffs.slice(start, start + pageSize)) {
     const row = append($('rows'), 'tr', '')
@@ -463,12 +466,17 @@ function compare() {
     append(stat,'b',value)
     if (key !== 'matched' && value) stat.className = 'alert'
   }
+  $('reason').replaceChildren(new Option('All changes',''))
+  for (const reason of new Set(report.differences.map(item => item.reason))) {
+    $('reason').add(new Option(reason,reason))
+  }
   page = 0
   showPage()
   $('report').hidden = false
   $('report').scrollIntoView({block:'nearest'})
 }
 
+$('reason').onchange = () => { page = 0; showPage() }
 $('prev').onclick = () => { page--; showPage() }
 $('next').onclick = () => { page++; showPage() }
 $('compare').onclick = compare
